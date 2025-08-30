@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Healthcare Ops Suite</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <a href="/" class="btn btn-primary">홈</a>
+      <a href="/logs/upload" class="btn">로그 업로드</a>
+      <a href="/logs/dashboard" class="btn">대시보드</a>
+      <a href="/logs/alerts" class="btn">알럿</a>
+      <button id="themeToggle" class="btn" type="button">🌙 / ☀️</button>
+    </div>
+
+    <div class="card">
+      <h2>Healthcare Ops Suite</h2>
+      <p class="muted">Nginx access.log를 오프라인 업로드해 분석/탐지하고, (추후) ERP-Lite를 제공하는 Spring Boot 앱</p>
+      <div class="grid grid-3">
+        <a href="/logs/upload" class="kpi"><span>📤</span><span>로그 업로드</span></a>
+        <a href="/logs/dashboard" class="kpi"><span>📊</span><span>대시보드</span></a>
+        <a href="/logs/alerts" class="kpi"><span>🚨</span><span>알럿</span></a>
+      </div>
+      <div class="footer">UI 스킨: /app.css</div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const KEY='theme';
+      const apply = t => document.documentElement.classList.toggle('light', t==='light');
+      const saved = localStorage.getItem(KEY); if (saved) apply(saved);
+      document.getElementById('themeToggle')?.addEventListener('click', ()=>{
+        const cur = document.documentElement.classList.contains('light') ? 'light':'dark';
+        const next = cur==='light' ? 'dark':'light'; localStorage.setItem(KEY,next); apply(next);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+# ---- Project specific: Healthcare Ops Suite ----
+# Local H2 database files (재시작해도 남는 파일 DB)
+.local/
+*.mv.db
+*.trace.db
+*.h2.db
+
+# Runtime logs & temp
+*.log
+logs/
+tmp/
+
+# OS / 기타
+.DS_Store
+Thumbs.db
+
+# (선택) 프론트 자산을 쓰게 될 경우
+node_modules/

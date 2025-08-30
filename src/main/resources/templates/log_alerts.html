@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>탐지 결과</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <a href="/" class="btn">홈</a>
+      <a href="/logs/dashboard" class="btn">대시보드</a>
+      <a href="/logs/upload" class="btn">업로드</a>
+      <button id="themeToggle" class="btn" type="button">🌙 / ☀️</button>
+    </div>
+
+    <div class="card">
+      <h2>탐지 결과</h2>
+      <form method="get" action="/logs/alerts">
+        <div class="row">
+          <label>기간(분)</label>
+          <input type="number" name="minutes" min="1" th:value="${minutes}" />
+          <label>에러버스트 임계치</label>
+          <input type="number" name="minBurst" min="1" th:value="${minBurst}" />
+          <button class="btn btn-primary">적용</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="grid grid-3 card">
+      <div class="kpi bad"><span>🚨 High</span><span class="value" th:text="${#lists.size(sqli) + #lists.size(pathTraversal)}">0</span></div>
+      <div class="kpi warn"><span>⚠️ Medium</span><span class="value" th:text="${#lists.size(burst)}">0</span></div>
+      <div class="kpi"><span>👀 Low</span><span class="value" th:text="${#lists.size(susUa)}">0</span></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>에러 버스트 (IP별)</h3>
+        <table>
+          <thead><tr><th>IP</th><th>Count</th></tr></thead>
+          <tbody>
+          <!-- burst는 List<Map.Entry<String,Long>> 형태라고 가정 -->
+          <tr th:each="e : ${burst}">
+            <td th:text="${e.key}">1.2.3.4</td>
+            <td th:text="${e.value}">10</td>
+          </tr>
+          </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(burst)}" class="empty">알럿 없음</div>
+      </div>
+
+      <div class="card">
+        <h3>수상한 User-Agent</h3>
+        <table>
+          <thead><tr><th>시간</th><th>IP</th><th>UA</th><th>경로</th><th>상태</th></tr></thead>
+          <tbody>
+          <tr th:each="l : ${susUa}">
+            <td th:text="${l.time}">2025-01-01T00:00Z</td>
+            <td th:text="${l.remoteAddr}">127.0.0.1</td>
+            <td th:text="${l.userAgent}">curl/8.0</td>
+            <td th:text="${l.path}">/admin</td>
+            <td th:text="${l.status}">404</td>
+          </tr>
+          </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(susUa)}" class="empty">없음</div>
+      </div>
+
+      <div class="card">
+        <h3>경로 탐색 의심</h3>
+        <table>
+          <thead><tr><th>시간</th><th>IP</th><th>메서드</th><th>경로</th><th>상태</th></tr></thead>
+          <tbody>
+          <tr th:each="l : ${pathTraversal}">
+            <td th:text="${l.time}"></td>
+            <td th:text="${l.remoteAddr}"></td>
+            <td th:text="${l.method}"></td>
+            <td th:text="${l.path}"></td>
+            <td th:text="${l.status}"></td>
+          </tr>
+          </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(pathTraversal)}" class="empty">없음</div>
+      </div>
+
+      <div class="card">
+        <h3>SQLi 의심</h3>
+        <table>
+          <thead><tr><th>시간</th><th>IP</th><th>경로</th><th>UA</th><th>상태</th></tr></thead>
+          <tbody>
+          <tr th:each="l : ${sqli}">
+            <td th:text="${l.time}"></td>
+            <td th:text="${l.remoteAddr}"></td>
+            <td th:text="${l.path}"></td>
+            <td th:text="${l.userAgent}"></td>
+            <td th:text="${l.status}"></td>
+          </tr>
+          </tbody>
+        </table>
+        <div th:if="${#lists.isEmpty(sqli)}" class="empty">없음</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const KEY='theme';
+      const apply = t => document.documentElement.classList.toggle('light', t==='light');
+      const saved = localStorage.getItem(KEY); if (saved) apply(saved);
+      document.getElementById('themeToggle')?.addEventListener('click', ()=>{
+        const cur = document.documentElement.classList.contains('light') ? 'light':'dark';
+        const next = cur==='light' ? 'dark':'light'; localStorage.setItem(KEY,next); apply(next);
+      });
+    })();
+  </script>
+</body>
+</html>

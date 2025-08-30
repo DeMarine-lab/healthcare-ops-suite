@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>로그 업로드</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <a href="/" class="btn">홈</a>
+      <a href="/logs/dashboard" class="btn">대시보드</a>
+      <a href="/logs/alerts" class="btn">알럿</a>
+      <button id="themeToggle" class="btn" type="button">🌙 / ☀️</button>
+    </div>
+
+    <div class="card">
+      <h2>Nginx 로그 업로드</h2>
+      <form method="post" enctype="multipart/form-data">
+        <div class="row">
+          <label for="file">access.log / .txt</label>
+          <input id="file" type="file" name="file" accept=".log,.txt" />
+          <button class="btn btn-primary" type="submit">업로드</button>
+        </div>
+      </form>
+
+      <div th:if="${msg}">
+        <p class="muted" th:text="${msg}">결과</p>
+        <div th:if="${stats != null}" class="grid grid-3">
+          <div class="kpi"><span>📄 총 라인</span><span class="value" th:text="${stats.totalLines}">0</span></div>
+          <div class="kpi ok"><span>✅ 파싱 성공</span><span class="value" th:text="${stats.parsedLines}">0</span></div>
+          <div class="kpi"><span>2xx</span><span class="value" th:text="${stats.status2xx}">0</span></div>
+          <div class="kpi"><span>3xx</span><span class="value" th:text="${stats.status3xx}">0</span></div>
+          <div class="kpi warn"><span>4xx</span><span class="value" th:text="${stats.status4xx}">0</span></div>
+          <div class="kpi bad"><span>5xx</span><span class="value" th:text="${stats.status5xx}">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" th:if="${msg}" th:text="${msg}">업로드/파싱 완료!</div>
+
+  <script>
+    (function(){
+      const KEY='theme';
+      const apply = t => document.documentElement.classList.toggle('light', t==='light');
+      const saved = localStorage.getItem(KEY); if (saved) apply(saved);
+      document.getElementById('themeToggle')?.addEventListener('click', ()=>{
+        const cur = document.documentElement.classList.contains('light') ? 'light':'dark';
+        const next = cur==='light' ? 'dark':'light'; localStorage.setItem(KEY,next); apply(next);
+      });
+    })();
+  </script>
+</body>
+</html>
